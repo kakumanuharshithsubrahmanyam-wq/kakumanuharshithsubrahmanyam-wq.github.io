@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kakumanuharshithsubrahmanyam-wq.github.io/sitemap.xml

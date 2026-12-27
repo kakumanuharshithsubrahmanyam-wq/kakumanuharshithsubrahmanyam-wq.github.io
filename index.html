@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Security: meta CSP (GitHub Pages can't send response headers). Everything is self-hosted. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D7McyvJpHliMdLc6a+J+DcZYirWWTGgP1Ks2vDsdLQY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formspree.io; frame-src https://tryhackme.com; form-action https://formspree.io mailto:; base-uri 'self'; object-src 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#07090d" />
+  <script>
+    // Theme is set before first paint: saved choice, else the device setting.
+    (function () {
+      var d = document.documentElement, t;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      d.dataset.theme = t;
+      d.classList.add("js", "anim-pending");
+    })();
+  </script>
+  <title>Harshith Subrahmanyam Kakumanu · Cybersecurity Portfolio</title>
+  <meta name="description" content="Portfolio of Harshith Subrahmanyam Kakumanu, a third-year B.Tech Cyber Security student building network security tools, cryptography analysis platforms, secure backends and blockchain projects." />
+  <meta name="author" content="Harshith Subrahmanyam Kakumanu" />
+  <link rel="canonical" href="https://kakumanuharshithsubrahmanyam-wq.github.io/" />
+
+  <!-- Sharing previews (LinkedIn, WhatsApp, X, Slack) -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content="Harshith Subrahmanyam Kakumanu" />
+  <meta property="og:title" content="Harshith Subrahmanyam Kakumanu · Cybersecurity Portfolio" />
+  <meta property="og:description" content="Third-year B.Tech Cyber Security student. Network security tools, post-quantum crypto analysis, secure backends. 2× CTF podium, Top 8% on TryHackMe." />
+  <meta property="og:url" content="https://kakumanuharshithsubrahmanyam-wq.github.io/" />
+  <meta property="og:image" content="https://kakumanuharshithsubrahmanyam-wq.github.io/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Harshith Subrahmanyam Kakumanu, Cybersecurity Portfolio" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Structured data for search engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Harshith Subrahmanyam Kakumanu",
+    "url": "https://kakumanuharshithsubrahmanyam-wq.github.io/",
+    "image": "https://kakumanuharshithsubrahmanyam-wq.github.io/assets/photo.jpg",
+    "jobTitle": "Cybersecurity Student",
+    "address": { "@type": "PostalAddress", "addressLocality": "Hyderabad", "addressCountry": "IN" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Geethanjali College of Engineering and Technology" },
+    "knowsAbout": ["Network Security", "Applied Cryptography", "Threat Detection", "Python", "Java", "Spring Security", "FastAPI"],
+    "sameAs": [
+      "https://github.com/kakumanuharshithsubrahmanyam-wq",
+      "https://www.linkedin.com/in/kakumanu-harshith-subrahmanyam-56455a255/",
+      "https://tryhackme.com/p/harshith06"
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="vendor/fonts/SpaceGrotesk-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="vendor/fonts/JetBrainsMono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="vendor/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!--
+    Hey, you're reading the source. Recon is step one. 🛡️
+    A flag is hidden in this page. Here's the first piece:
+    c3ludHtpMTNqX2YwaGVwM18xZl9lM3AwYX0=
+    (Type `ctf` in the terminal for the rules.)
+  -->
+  <a class="skip-link" href="#about">Skip to content</a>
+  <canvas id="net-bg" aria-hidden="true"></canvas>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a href="#top" class="logo" aria-label="Back to top"><span class="prompt">~/</span><span id="logo-name">harshith</span><span class="blink" aria-hidden="true">_</span></a>
+    <nav aria-label="Main">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch color theme"><i data-lucide="sun" class="ic ic-sun" aria-hidden="true">☀</i><i data-lucide="moon" class="ic ic-moon" aria-hidden="true">☾</i></button>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i data-lucide="menu" class="ic ic-open" aria-hidden="true">☰</i><i data-lucide="x" class="ic ic-close" aria-hidden="true">✕</i></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">about</a></li>
+        <li><a href="#projects">projects</a></li>
+        <li><a href="#skills">skills</a></li>
+        <li><a href="#journey">journey</a></li>
+        <li hidden><a href="#writeups">write-ups</a></li>
+        <li><a href="#terminal">terminal</a></li>
+        <li><a href="#contact" class="nav-cta">contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero-visual" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="mono kicker"><span class="dot" aria-hidden="true"></span> available for security internships</p>
+        <h1 class="hero-name" id="hero-name"></h1>
+        <p class="hero-role mono"><span aria-hidden="true">&gt; </span><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+        <p class="hero-tagline" id="hero-tagline"></p>
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">View my work</a>
+          <a href="#contact" class="btn btn-ghost">Get in touch</a>
+          <a id="resume-btn" class="btn btn-ghost" hidden>Résumé <i data-lucide="download" class="ic" aria-hidden="true">↓</i></a>
+        </div>
+        <div class="socials" id="hero-socials"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <a href="#about" class="scroll-hint mono" aria-label="Scroll down">scroll <i data-lucide="chevron-down" class="ic" aria-hidden="true">↓</i></a>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section" tabindex="-1">
+      <h2 class="section-title reveal"><span class="num"></span> whoami</h2>
+      <div class="about-grid">
+        <div class="about-text reveal" id="about-text"></div>
+        <div class="about-side">
+          <figure class="portrait reveal" id="portrait" hidden></figure>
+          <div class="about-card theme-dark reveal">
+            <div class="card-bar" aria-hidden="true"><span></span><span></span><span></span><em class="mono">profile.json</em></div>
+            <pre class="mono" id="about-json" aria-label="Profile summary"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <h2 class="section-title reveal"><span class="num"></span> projects</h2>
+      <div class="filters reveal" role="group" aria-label="Filter projects">
+        <button class="filter active" data-filter="all" aria-pressed="true">all</button>
+        <button class="filter" data-filter="security" aria-pressed="false">security</button>
+        <button class="filter" data-filter="software" aria-pressed="false">software</button>
+        <button class="filter" data-filter="blockchain" aria-pressed="false">blockchain &amp; crypto</button>
+        <button class="filter" data-filter="ai-iot" aria-pressed="false">ai &amp; iot</button>
+      </div>
+      <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+      <h2 class="section-title reveal"><span class="num"></span> toolkit</h2>
+      <div class="skills" id="skills-list"></div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section id="journey" class="section">
+      <h2 class="section-title reveal"><span class="num"></span> journey</h2>
+      <div class="journey-grid">
+        <ol class="timeline" id="timeline"></ol>
+        <div>
+          <h3 class="sub mono reveal">// achievements</h3>
+          <div class="achievements" id="achievements"></div>
+          <div class="thm-badge reveal" id="thm-badge" hidden></div>
+          <h3 class="sub mono reveal">// certifications</h3>
+          <ul class="certs" id="certs"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- WRITE-UPS (hidden until data.js has entries) -->
+    <section id="writeups" class="section" hidden>
+      <h2 class="section-title reveal"><span class="num"></span> write-ups</h2>
+      <p class="muted reveal">How I solved CTF and TryHackMe challenges, step by step.</p>
+      <div class="writeup-grid" id="writeup-grid"></div>
+    </section>
+
+    <!-- TERMINAL -->
+    <section id="terminal" class="section">
+      <h2 class="section-title reveal"><span class="num"></span> try the shell</h2>
+      <p class="muted reveal">Prefer the command line? Type <code>help</code> to get started.</p>
+      <div class="term theme-dark reveal" id="term">
+        <div class="card-bar" aria-hidden="true"><span></span><span></span><span></span><em class="mono">guest@harshith: ~</em></div>
+        <div class="term-body mono" id="term-body" data-lenis-prevent>
+          <div id="term-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+          <form id="term-form" class="term-line" autocomplete="off">
+            <label for="term-input"><span class="t-user">guest@harshith</span>:<span class="t-path">~</span>$</label>
+            <span class="term-input-wrap"><input id="term-input" spellcheck="false" autocapitalize="off" aria-label="Terminal input" /><span class="term-cursor" id="term-cursor" aria-hidden="true"></span></span>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section contact">
+      <h2 class="section-title reveal center"><span class="num"></span> let's talk</h2>
+      <p class="contact-lead reveal">I'm looking for internships in security engineering, network security and threat detection. Open to interesting projects and CTF teams too.</p>
+      <div class="reveal">
+        <a id="email-btn" class="btn btn-primary btn-lg"><i data-lucide="mail" class="ic" aria-hidden="true"></i> Say hello</a>
+        <button id="copy-email" type="button" class="btn btn-ghost btn-lg mono"><i data-lucide="copy" class="ic" aria-hidden="true"></i> copy email</button>
+      </div>
+      <form class="contact-form reveal" id="contact-form" hidden novalidate>
+        <div class="cf-row">
+          <label>Name<input name="name" autocomplete="name" required maxlength="100" /></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+        </div>
+        <label>Message<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+        <input type="hidden" name="_subject" value="New message from your portfolio" />
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button type="submit" class="btn btn-primary"><i data-lucide="send" class="ic" aria-hidden="true"></i> Send message</button>
+        <p class="cf-status mono" role="status" aria-live="polite"></p>
+      </form>
+      <div class="socials center reveal" id="contact-socials"></div>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>Built from scratch by <span id="footer-name"></span></span>
+    <span>© <span id="year"></span></span>
+  </footer>
+
+  <!-- Project modal -->
+  <dialog id="modal" class="modal" aria-labelledby="modal-title" data-lenis-prevent>
+    <button class="modal-close" type="button" aria-label="Close"><i data-lucide="x" class="ic" aria-hidden="true">✕</i></button>
+    <div id="modal-body"></div>
+  </dialog>
+
+  <div class="toast mono" id="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+  <!-- Animation layer: GSAP, ScrollTrigger, Lenis, Lucide, Three.js, all self-hosted in /vendor (see README) -->
+  <script type="module" src="enhance.js"></script>
+</body>
+</html>
