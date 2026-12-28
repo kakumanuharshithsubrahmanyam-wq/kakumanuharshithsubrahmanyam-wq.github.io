@@ -55,6 +55,21 @@ To update a library: download the new version into `vendor/`, update the SRI has
 - **Interactive terminal:** `help`, `whoami`, `projects`, `open <name>`, `skills`, `education`, `achievements`, `now`, `writeups`, `resume`, `theme [light|dark]`, `contact`, `socials`, `clear`, plus a few easter eggs.
 - **Mini-CTF:** `ctf` explains the challenge. The flag is hidden in the page source (base64 → ROT13). Only its SHA-256 ships with the site, so it can't be read from the JS.
 
+### Effects inspired by Aceternity UI
+
+Six components from [Aceternity UI](https://ui.aceternity.com/components) (free tier, which allows personal sites) are re-implemented in vanilla JS/CSS in `enhance.js` and `styles.css`. The originals are React, Tailwind and Framer Motion.
+
+| Effect | Where | Notes |
+|---|---|---|
+| Encrypted Text | Section titles decode on scroll | `aria-label` keeps the real title for screen readers |
+| Glowing Effect | Project card borders follow the cursor | Mouse/trackpad only |
+| Evervault Card | Cipher text around the cursor on achievement cards | Mouse/trackpad only |
+| Tracing Beam | Glowing head rides the Journey timeline line | Scroll-scrubbed |
+| Moving Border | Orbiting light on "View my work" and "Say hello" | CSS `@property`; off with reduced motion |
+| Floating Navbar | Nav hides on scroll down, returns on scroll up | Stays visible with the menu open, a modal open, or keyboard focus in the nav |
+
+All of them are off with reduced motion. The moving border is pure CSS, so it also runs in fallback mode; the others need GSAP.
+
 ## Security
 
 - **Content-Security-Policy** (meta tag): self-only scripts, plus a hash for the one inline boot script. Formspree and the TryHackMe badge are the only allowed third parties.

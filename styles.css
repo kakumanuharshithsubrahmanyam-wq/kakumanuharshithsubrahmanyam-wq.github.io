@@ -432,3 +432,56 @@ section[tabindex="-1"]:focus { outline: none; }
   .js .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ===== Effects ported from Aceternity UI (vanilla) ===== */
+
+/* Encrypted Text: cipher glyphs while decoding */
+.enc-live { color: var(--accent); font-family: var(--mono); font-weight: 500; }
+
+/* Glowing Effect: conic border that points toward the cursor */
+.project::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from calc(var(--angle, 0deg) - 50deg), transparent 0deg, rgba(var(--accent-rgb), 1) 30deg, rgba(var(--accent2-rgb), 1) 70deg, transparent 110deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--glow, 0); transition: opacity 0.25s;
+}
+
+/* Evervault Card: cipher text revealed in a soft circle around the cursor */
+.ach { position: relative; overflow: hidden; }
+.ach > :not(.ever) { position: relative; z-index: 1; }
+.ever {
+  position: absolute; inset: 0; z-index: 0; font: 11px/1.25 var(--mono); word-break: break-all; color: rgba(var(--warn-rgb), 0.32);
+  -webkit-mask: radial-gradient(130px circle at var(--ex, -200px) var(--ey, -200px), #000 0%, transparent 70%);
+  mask: radial-gradient(130px circle at var(--ex, -200px) var(--ey, -200px), #000 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.3s; pointer-events: none; user-select: none; padding: 4px;
+}
+.ach:hover .ever { opacity: 1; }
+.ach:hover .ach-icon { background: rgba(var(--warn-rgb), 0.18); }
+.ach > div span { color: var(--muted); }
+
+/* Tracing Beam: glowing head riding the timeline progress line */
+.tl-beam-head {
+  position: absolute; left: 3px; top: 6px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none;
+  background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18), 0 0 18px 4px rgba(var(--accent-rgb), 0.6);
+}
+
+/* Moving Border: light that orbits the key buttons */
+@property --ba { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.btn-glow { position: relative; isolation: isolate; }
+.btn-glow::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 12px; padding: 2px; z-index: -1; pointer-events: none;
+  background: conic-gradient(from var(--ba), transparent 0 62%, rgba(255, 255, 255, 0.9) 75%, var(--accent-2) 85%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: orbit 3.2s linear infinite;
+}
+@keyframes orbit { to { --ba: 360deg; } }
+
+/* Floating Navbar: GSAP drives transform; keep it smooth */
+.gsap .nav { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-glow::before { animation: none; opacity: 0; }
+  .ever, .tl-beam-head { display: none; }
+}

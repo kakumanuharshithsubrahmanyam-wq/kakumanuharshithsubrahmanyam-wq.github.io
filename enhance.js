@@ -126,6 +126,10 @@ function init() {
   let globeSetTheme = null;
   let revealAllCards = () => {};
   let flipping = null;
+  // Reveal whatever is already on screen (ScrollTrigger skips onEnter for
+  // triggers that are already active when the browser restores the scroll).
+  const revealers = [];
+  const revealOnScreen = () => revealers.forEach((fn) => fn());
 
   const api = {
     navActive: (a) => navIndicatorMove?.(a),
@@ -183,7 +187,9 @@ function init() {
     heroIntro();
     typingLoop();
     scrollReveals();
+    const stopNav = floatingNav();
     return () => {
+      stopNav();
       // put final text back when these animations are reverted
       $("#typed").textContent = D.roles[0];
       $$(".hero-name .line-in").forEach((l, i) => (l.textContent = i === 0 ? D.name.split(" ")[0] : D.name.split(" ").slice(1).join(" ")));
@@ -197,7 +203,9 @@ function init() {
   mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
     const local = new AbortController();
     pointerEffects(local.signal);
-    return () => local.abort();
+    const stopGlow = glowingCards(local.signal);
+    const stopEver = evervault(local.signal);
+    return () => { local.abort(); stopGlow(); stopEver(); };
   });
 
   // C) Sliding nav indicator (desktop nav layout only)
@@ -277,14 +285,14 @@ function init() {
     if (!targets.length) return;
     targets.forEach((t) => (t.dataset.rv = "0"));
     gsap.set(targets, { autoAlpha: 0, ...from });
-    ScrollTrigger.batch(targets, {
-      start: "top 90%",
-      once: true,
-      onEnter: (batch) => {
-        batch.forEach((t) => (t.dataset.rv = "1"));
-        gsap.to(batch, { autoAlpha: 1, x: 0, y: 0, scale: 1, rotationX: 0, duration: 0.8, stagger: 0.09, overwrite: true, ...to });
-      },
-    });
+    const reveal = (batch) => {
+      batch = batch.filter((t) => t.dataset.rv === "0" && !t.classList.contains("hide"));
+      if (!batch.length) return;
+      batch.forEach((t) => (t.dataset.rv = "1"));
+      gsap.to(batch, { autoAlpha: 1, x: 0, y: 0, scale: 1, rotationX: 0, duration: 0.8, stagger: 0.09, overwrite: true, ...to });
+    };
+    revealers.push(() => reveal(targets.filter((t) => t.getBoundingClientRect().top < innerHeight * 0.9)));
+    ScrollTrigger.batch(targets, { start: "top 90%", onEnter: reveal });
   }
 
   function scrollReveals() {
@@ -293,7 +301,8 @@ function init() {
 
     // Section titles: slide in, then draw the rule line
     take(".section-title").forEach((title) => {
-      gsap.timeline({ scrollTrigger: { trigger: title, start: "top 88%", once: true } })
+      const text = encryptedTitle(title);
+      gsap.timeline({ scrollTrigger: { trigger: title, start: "top 88%", onEnter: () => text?.decode() } })
         .from(title, { x: -24, autoAlpha: 0, duration: 0.8 })
         .fromTo(title, { "--line": 0 }, { "--line": 1, duration: 0.9, ease: "power2.out" }, 0.2);
     });
@@ -311,18 +320,26 @@ function init() {
     take(".skill-group").forEach((g) => {
       const chips = $$(".chip", g);
       gsap.set(chips, { autoAlpha: 0 });
-      gsap.timeline({ scrollTrigger: { trigger: g, start: "top 90%", once: true } })
+      gsap.timeline({ scrollTrigger: { trigger: g, start: "top 90%" } })
         .from(g, { y: 30, autoAlpha: 0, duration: 0.7 })
         .to(chips, { autoAlpha: 1, duration: 0.3, stagger: 0.03, ease: "none" }, 0.25);
     });
 
     // Timeline: progress line draws with scroll, items slide in, dots light up
     const timeline = $("#timeline");
-    gsap.fromTo(".tl-progress", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: timeline, start: "top 75%", end: "bottom 60%", scrub: 0.6 } });
+    // Tracing beam: the line fills with scroll and a glowing head rides its tip
+    const head = document.createElement("span");
+    head.className = "tl-beam-head";
+    head.setAttribute("aria-hidden", "true");
+    timeline.appendChild(head);
+    gsap.timeline({ scrollTrigger: { trigger: timeline, start: "top 75%", end: "bottom 60%", scrub: 0.6, invalidateOnRefresh: true } })
+      .fromTo(".tl-progress", { scaleY: 0 }, { scaleY: 1, ease: "none" }, 0)
+      .fromTo(head, { y: 0 }, { y: () => timeline.offsetHeight - 12, ease: "none" }, 0)
+      .fromTo(head, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 0);
     take(".tl-item").forEach((item) => {
       gsap.from(item, {
         x: -28, autoAlpha: 0, duration: 0.8,
-        scrollTrigger: { trigger: item, start: "top 82%", once: true, onEnter: () => item.classList.add("lit") },
+        scrollTrigger: { trigger: item, start: "top 82%", onEnter: () => item.classList.add("lit") },
       });
     });
 
@@ -333,7 +350,7 @@ function init() {
     // Terminal window boots up
     const term = $("#term");
     handled.add(term);
-    gsap.from(term, { y: 36, scale: 0.98, autoAlpha: 0, duration: 0.9, scrollTrigger: { trigger: term, start: "top 88%", once: true } });
+    gsap.from(term, { y: 36, scale: 0.98, autoAlpha: 0, duration: 0.9, scrollTrigger: { trigger: term, start: "top 88%" } });
 
     // Everything else marked .reveal (about, filters, contact…)
     batchReveal(take(".reveal"), { y: 28 });
@@ -346,13 +363,13 @@ function init() {
       gsap.to(o, {
         v: end, duration: 1.6, delay: 0.9, ease: "power2.out",
         onUpdate: () => (el.textContent = Math.round(o.v)),
-        scrollTrigger: { trigger: "#stats", start: "top bottom", once: true }, // container never moves, unlike the stat cards
+        scrollTrigger: { trigger: "#stats", start: "top bottom" }, // container never moves, unlike the stat cards
       });
     });
 
     // Safety net for content at the very bottom of the page
     ScrollTrigger.create({
-      trigger: ".footer", start: "top bottom", once: true,
+      trigger: ".footer", start: "top bottom",
       onEnter: () => gsap.to($$('[data-rv="0"]'), { autoAlpha: 1, x: 0, y: 0, scale: 1, rotationX: 0, duration: 0.6, stagger: 0.05 }),
     });
   }
@@ -395,6 +412,106 @@ function init() {
     hero.addEventListener("mouseleave", () => { hx(0); hy(0); }, opt);
   }
 
+  // ---------- Effects ported from Aceternity UI (vanilla re-implementations) ----------
+
+  // Encrypted Text: a title decodes from cipher glyphs into its real text.
+  function encryptedTitle(title) {
+    const node = [...title.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!node) return null;
+    const final = node.textContent;
+    const span = document.createElement("span");
+    span.className = "enc";
+    span.textContent = final;
+    node.replaceWith(span);
+    title.setAttribute("aria-label", title.textContent.trim().replace(/\s+/g, " "));
+    span.setAttribute("aria-hidden", "true");
+    const glyphs = "!<>-_/[]{}=+*^?#01ABCDEFxz";
+    const rnd = () => glyphs[(Math.random() * glyphs.length) | 0];
+    span.textContent = final.replace(/\S/g, rnd);
+    let decoded = false;
+    return {
+      decode() {
+        if (decoded) return;
+        decoded = true;
+        const o = { p: 0 };
+        gsap.to(o, {
+          p: 1, duration: 0.9, ease: "power1.inOut",
+          onUpdate: () => {
+            const done = Math.floor(o.p * final.length);
+            span.textContent = [...final].map((ch, i) => (i < done || ch === " " ? ch : rnd())).join("");
+            span.classList.toggle("enc-live", o.p < 1);
+          },
+          onComplete: () => { span.textContent = final; span.classList.remove("enc-live"); },
+        });
+      },
+    };
+  }
+
+  // Floating Navbar: slides away while scrolling down, returns on scroll up.
+  function floatingNav() {
+    const nav = $(".nav");
+    const show = () => gsap.to(nav, { yPercent: 0, duration: 0.35, ease: "power2.out", overwrite: "auto" });
+    const hide = () => gsap.to(nav, { yPercent: -110, duration: 0.35, ease: "power2.in", overwrite: "auto" });
+    let hidden = false, lastY = scrollY;
+    const onScroll = () => {
+      const y = scrollY, dir = Math.sign(y - lastY);
+      lastY = y;
+      if (!dir) return;
+      const keep = y < 140 || nav.matches(":focus-within") || $(".nav-links").classList.contains("open") || !!$("dialog[open]");
+      const want = !keep && dir === 1;
+      if (want !== hidden) { hidden = want; want ? hide() : show(); }
+    };
+    const onFocus = () => { if (hidden) { hidden = false; show(); } };
+    addEventListener("scroll", onScroll, { passive: true });
+    nav.addEventListener("focusin", onFocus);
+    return () => { removeEventListener("scroll", onScroll); nav.removeEventListener("focusin", onFocus); gsap.set(nav, { clearProps: "transform" }); };
+  }
+
+  // Glowing Effect: project card borders light up on the side nearest the cursor.
+  function glowingCards(signal) {
+    const cards = $$(".project");
+    let raf = 0, mx = -1e4, my = -1e4;
+    const PROX = 140;
+    const update = () => {
+      raf = 0;
+      for (const c of cards) {
+        if (c.classList.contains("hide")) continue;
+        const r = c.getBoundingClientRect();
+        if (r.bottom < -PROX || r.top > innerHeight + PROX) { c.style.setProperty("--glow", 0); continue; }
+        const dx = Math.max(r.left - mx, 0, mx - r.right), dy = Math.max(r.top - my, 0, my - r.bottom);
+        const g = Math.max(0, 1 - Math.hypot(dx, dy) / PROX);
+        c.style.setProperty("--glow", g.toFixed(3));
+        if (g > 0) c.style.setProperty("--angle", ((Math.atan2(my - (r.top + r.height / 2), mx - (r.left + r.width / 2)) * 180) / Math.PI + 90).toFixed(1) + "deg");
+      }
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; queue(); }, { signal, passive: true });
+    addEventListener("scroll", queue, { signal, passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { mx = my = -1e4; queue(); }, { signal });
+    return () => { cancelAnimationFrame(raf); cards.forEach((c) => { c.style.removeProperty("--glow"); c.style.removeProperty("--angle"); }); };
+  }
+
+  // Evervault Card: achievement cards reveal shifting cipher text around the cursor.
+  function evervault(signal) {
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const cipher = (n) => { let t = ""; for (let i = 0; i < n; i++) t += glyphs[(Math.random() * glyphs.length) | 0]; return t; };
+    const layers = $$(".ach").map((card) => {
+      const layer = document.createElement("span");
+      layer.className = "ever";
+      layer.setAttribute("aria-hidden", "true");
+      card.prepend(layer);
+      let raf = 0;
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--ex", e.clientX - r.left + "px");
+        card.style.setProperty("--ey", e.clientY - r.top + "px");
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; layer.textContent = cipher(1400); });
+      }, { signal, passive: true });
+      return layer;
+    });
+    return () => layers.forEach((l) => l.remove());
+  }
+
   function navIndicator(signal) {
     const ul = $(".nav-links");
     const ind = document.createElement("span");
@@ -416,6 +533,12 @@ function init() {
   // ---------- go ----------
   if (!P.enhance(api)) { mm.revert(); ac.abort(); document.documentElement.classList.remove("gsap"); return; }
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  // The browser may restore the scroll position (reload, back button) after the
+  // triggers exist; one update lets anything already on screen reveal.
+  const resync = () => setTimeout(() => { ScrollTrigger.refresh(); revealOnScreen(); }, 150);
+  requestAnimationFrame(revealOnScreen);
+  document.readyState === "complete" ? resync() : addEventListener("load", resync, { once: true });
+  addEventListener("pageshow", (e) => e.persisted && resync());
 
   // Full teardown (for debugging/tests): reverts every animation and listener.
   P.teardown = () => {
