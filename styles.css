@@ -559,6 +559,8 @@ section[tabindex="-1"]:focus { outline: none; }
 
 /* keep tilted sections and the hero globe box from widening the page */
 main { overflow-x: clip; }
-@media (min-width: 721px) and (max-width: 960px) { .hero-inner { padding-right: 220px; } }
+/* keep hero text clear of Byte (right: 9%, width clamp(150px, 15vw, 210px)) */
+@media (min-width: 721px) { .hero-inner { padding-right: calc(9% + clamp(150px, 15vw, 210px) + 16px); } }
+.byte-off .hero-inner { padding-right: 0; }
 .byte-hero .bs { fill: var(--bg); }
 .byte-hero .bv { fill: rgba(var(--accent-rgb), 0.12); }
