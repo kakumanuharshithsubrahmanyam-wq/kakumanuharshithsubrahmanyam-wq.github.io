@@ -303,11 +303,12 @@ function init() {
       batch = batch.filter((t) => t.dataset.rv === "0" && !t.classList.contains("hide"));
       if (!batch.length) return;
       batch.forEach((t) => (t.dataset.rv = "1"));
-      // Only animate what this reveal set up, and only take over those
-      // properties: other effects (the card fan-out) keep running.
+      // Only animate what this reveal set up, and never overwrite other
+      // tweens: GSAP's "auto" overwrite treats transform parts as one group
+      // and would cut the card fan-out off mid-flight.
       const rest = { x: 0, y: 0, scale: 1, rotationX: 0 };
       const props = Object.fromEntries(Object.keys(from).filter((k) => k in rest).map((k) => [k, rest[k]]));
-      gsap.to(batch, { autoAlpha: 1, ...props, duration: 0.8, stagger: 0.09, overwrite: "auto", ...to });
+      gsap.to(batch, { autoAlpha: 1, ...props, duration: 0.8, stagger: 0.09, overwrite: false, ...to });
     };
     revealers.push(() => reveal(targets.filter((t) => t.getBoundingClientRect().top < innerHeight * 0.9)));
     ScrollTrigger.batch(targets, { start: "top 90%", onEnter: reveal });
