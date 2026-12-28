@@ -208,6 +208,12 @@ function init() {
     return () => { local.abort(); stopGlow(); stopEver(); };
   });
 
+  // E) 3D sections and the project card stack (tablet/desktop, motion allowed)
+  mm.add("(prefers-reduced-motion: no-preference) and (min-width: 721px)", () => {
+    tiltSections();
+    cardStack();
+  });
+
   // C) Sliding nav indicator (desktop nav layout only)
   mm.add("(min-width: 721px)", () => {
     const local = new AbortController();
@@ -221,16 +227,23 @@ function init() {
     let cancelled = false;
     const start = setTimeout(async () => {
       try {
-        const [THREE, { createNetworkSphere }] = await Promise.all([import(`${VENDOR}three.module.min.js`), import("./hero3d.js")]);
+        const [THREE, { createDataShield }] = await Promise.all([import(`${VENDOR}three.module.min.js`), import("./hero3d.js")]);
         if (cancelled) return;
-        const host = $(".hero-visual");
-        dispose = createNetworkSphere(THREE, host, gsap, document.documentElement.dataset.theme);
+        // 3D journey: the data shield lives behind the whole page and the
+        // camera moves around it as you scroll, section by section.
+        const host = document.createElement("div");
+        host.className = "scene3d";
+        host.setAttribute("aria-hidden", "true");
+        $("#net-bg").after(host);
+        const journey = scrollJourney();
+        dispose = createDataShield(THREE, host, gsap, document.documentElement.dataset.theme, { journey: journey.target });
         globeSetTheme = dispose?.setTheme || null;
         if (dispose) {
-          gsap.fromTo(host.querySelector("canvas"), { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: "power2.out" }); // entrance on the canvas, scroll fade on the host
-          // drift away as the hero scrolls out
-          gsap.to(host, { yPercent: 18, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-        }
+          document.documentElement.classList.add("has-scene3d");
+          gsap.fromTo(host.querySelector("canvas"), { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: "power2.out" });
+          const prevDispose = dispose;
+          dispose = () => { prevDispose(); journey.stop(); host.remove(); document.documentElement.classList.remove("has-scene3d"); };
+        } else { journey.stop(); host.remove(); }
       } catch (err) {
         console.info("[portfolio] 3D hero skipped:", err.message);
       }
@@ -261,6 +274,7 @@ function init() {
       .from([".hero-ctas", "#hero-socials"], { y: 16, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.65)
       .from(".stat", { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.07 }, 0.8)
       .from(".scroll-hint", { autoAlpha: 0, duration: 0.6 }, 1.3);
+    if ($(".byte-hero svg")) tl.from(".byte-hero svg", { y: 40, scale: 0.85, autoAlpha: 0, duration: 1.1, ease: "back.out(1.6)" }, 0.9);
   }
 
   function typingLoop() {
@@ -410,6 +424,85 @@ function init() {
       hy((e.clientY / innerHeight - 0.5) * -8);
     }, opt);
     hero.addEventListener("mouseleave", () => { hx(0); hy(0); }, opt);
+  }
+
+  // ---------- 3D scroll journey ----------
+  // One camera "pose" per stop; between stops the pose is interpolated from
+  // the scroll position. gx/gy move the shield, camZ is camera distance,
+  // cluster splits it into four segments, focus makes it pulse, opacity
+  // keeps text readable. The hero pose is measured so the shield sits
+  // right behind Byte.
+  function scrollJourney() {
+    const FOV = 42;
+    const POSES = {
+      hero:     { gx: 2.6,  gy: 0.2,  camZ: 9.5,  cluster: 0, focus: 0, opacity: 0.9 },
+      projects: { gx: 0,    gy: 0,    camZ: 12,   cluster: 1, focus: 0, opacity: 0.3 },
+      journey:  { gx: 3.2,  gy: 0.1,  camZ: 11,   cluster: 0, focus: 0, opacity: 0.32 },
+      contact:  { gx: 0,    gy: 0.6,  camZ: 8.5,  cluster: 0, focus: 1, opacity: 0.6 },
+    };
+    const heroFromByte = () => {
+      const b = $(".byte-hero");
+      if (!b || !b.offsetWidth || document.documentElement.classList.contains("byte-off")) return;
+      const r = b.getBoundingClientRect();
+      const sx = r.left + r.width / 2, sy = r.top + scrollY + r.height * 0.5; // page position at scroll 0
+      const halfH = POSES.hero.camZ * Math.tan((FOV / 2) * (Math.PI / 180));
+      POSES.hero.gx = (sx / innerWidth * 2 - 1) * halfH * (innerWidth / innerHeight);
+      POSES.hero.gy = -(sy / innerHeight * 2 - 1) * halfH + 0.25; // shield's visual centre sits below its origin
+    };
+    let stops = [];
+    const measure = () => {
+      heroFromByte();
+      stops = Object.keys(POSES)
+        .map((id) => [id === "hero" ? $(".hero") : document.getElementById(id), POSES[id]])
+        .filter(([el]) => el && el.offsetParent !== null && !el.hidden)
+        .map(([el, pose]) => ({ at: el.getBoundingClientRect().top + scrollY - innerHeight * 0.35, pose }))
+        .sort((a, b) => a.at - b.at);
+      if (stops.length) stops[0].at = 0;
+    };
+    measure();
+    ScrollTrigger.addEventListener("refresh", measure);
+    document.addEventListener("portfolio:byte", measure);
+    const out = {};
+    return {
+      target() {
+        const y = scrollY;
+        if (!stops.length) return POSES.hero;
+        const i = stops.findIndex((s) => s.at > y);
+        if (i === -1) return stops[stops.length - 1].pose;
+        if (i === 0) return stops[0].pose;
+        const a = stops[i - 1], b = stops[i];
+        const t = Math.min(1, Math.max(0, (y - a.at) / (b.at - a.at || 1)));
+        const e = t * t * (3 - 2 * t);
+        for (const k in a.pose) out[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * e;
+        return out;
+      },
+      stop: () => { ScrollTrigger.removeEventListener("refresh", measure); document.removeEventListener("portfolio:byte", measure); },
+    };
+  }
+
+  // 3D sections: each section rises from a tilted, receding plane as it enters.
+  function tiltSections() {
+    $$("main > .section").forEach((sec) => {
+      gsap.fromTo(sec,
+        { rotationX: 12, z: -140, transformPerspective: 1400, transformOrigin: "50% 0%" },
+        { rotationX: 0, z: 0, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "top 40%", scrub: 0.8 } });
+    });
+  }
+
+  // 3D card stack: project cards start gathered in a tilted stack in the
+  // middle of the grid and fan out to their places as you scroll.
+  function cardStack() {
+    const grid = $("#project-grid");
+    const cards = $$(".project", grid);
+    if (!grid || !cards.length) return;
+    const offset = (card, axis) => {
+      const g = grid.getBoundingClientRect(), c = card.getBoundingClientRect();
+      return axis === "x" ? (g.left + g.width / 2 - (c.left + c.width / 2)) * 0.82 : ((g.top + Math.min(g.height, innerHeight) / 2 - (c.top + c.height / 2)) * 0.82 / c.height) * 100;
+    };
+    gsap.timeline({ scrollTrigger: { trigger: grid, start: "top 98%", end: "top 45%", scrub: 0.8, invalidateOnRefresh: true } })
+      .fromTo(cards,
+        { x: (i, c) => offset(c, "x"), yPercent: (i, c) => offset(c, "y"), rotationZ: (i) => ((i % 5) - 2) * 4, z: (i) => -60 - i * 18 },
+        { x: 0, yPercent: 0, rotationZ: 0, z: 0, ease: "power2.out", stagger: 0.03 });
   }
 
   // ---------- Effects ported from Aceternity UI (vanilla re-implementations) ----------

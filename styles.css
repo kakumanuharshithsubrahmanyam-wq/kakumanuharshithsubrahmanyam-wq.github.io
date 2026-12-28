@@ -485,3 +485,80 @@ section[tabindex="-1"]:focus { outline: none; }
   .btn-glow::before { animation: none; opacity: 0; }
   .ever, .tl-beam-head { display: none; }
 }
+
+/* ===== Byte, the sentry robot (byte.js) ===== */
+.byte-off .byte, .byte-off .byte-dock { display: none; }
+.byte svg { display: block; overflow: visible; }
+.byte .bl { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.byte .bf { fill: var(--accent); }
+.byte .bs { fill: var(--panel); stroke: var(--accent); stroke-width: 3.5; }
+.byte .bv { fill: rgba(var(--accent-rgb), 0.1); stroke: var(--accent-2); stroke-width: 2; transition: fill 0.25s; }
+.byte .bsh { fill: none; stroke: var(--accent-2); stroke-width: 2.5; }
+.byte-shadow { fill: rgba(var(--accent-rgb), 0.18); }
+.byte-scan { fill: rgba(var(--accent-rgb), 0.55); opacity: 0; }
+.byte-ping { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.byte-q { fill: var(--warn); font: 700 34px var(--mono); }
+.byte-happy, .byte-q { display: none; }
+.byte.cheer .byte-open { display: none; }
+.byte.cheer .byte-happy, .byte.huh .byte-q { display: inline; }
+.byte-squint { transform-box: fill-box; transform-origin: center; transition: transform 0.2s; }
+.byte.squint .byte-squint { transform: scaleY(0.4); }
+.byte.alert .byte-visor { fill: rgba(var(--accent-rgb), 0.32); }
+.byte.alert .byte-led { fill: var(--accent-2); }
+.byte-body { transform-origin: 80px 150px; }
+.byte-arm { transform-origin: 106px 118px; }
+.byte-open { transform-box: fill-box; transform-origin: center; animation: byte-blink 4.2s infinite; }
+
+/* hero: big Byte in front of the shield */
+.byte-hero { position: absolute; z-index: 2; right: 9%; top: 46%; transform: translateY(-50%); width: clamp(150px, 15vw, 210px);
+  background: none; border: 0; padding: 0; margin: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.byte-hero:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 24px; }
+.byte-hero .byte-say { position: absolute; bottom: 100%; right: 55%; width: max-content; max-width: 230px; text-align: left; font-size: 13px; line-height: 1.45;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px 12px 2px 12px; padding: 8px 12px; margin-bottom: 4px;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; pointer-events: none; backdrop-filter: blur(6px); }
+.byte-hero.talking .byte-say { opacity: 1; transform: none; }
+@media (max-width: 720px) {
+  .byte-hero { position: relative; right: auto; top: auto; transform: none; width: 120px; margin: 26px 0 0 auto; }
+  .byte-hero .byte-say { right: 70%; max-width: 200px; }
+}
+
+/* terminal and contact Bytes */
+.byte-dock { margin-top: 20px; }
+.byte-dock + .term { margin-top: 8px; }
+.byte-term { display: flex; align-items: flex-end; gap: 12px; padding-left: 8px; }
+.byte-term svg { width: 56px; flex: none; }
+.byte-term .byte-say { font-size: 13px; line-height: 1.5; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px 12px 12px 2px; padding: 8px 12px; margin-bottom: 14px; }
+.byte-hide { margin-left: auto; margin-bottom: 14px; font-size: 12px; background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 6px; }
+.byte-contact { width: 60px; margin: 0 auto 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .byte-body { animation: byte-float 3.4s ease-in-out infinite; }
+  .byte.cheer .byte-body { animation: byte-hop 0.5s ease-in-out 4; }
+  .byte.huh .byte-body { animation: byte-tilt 0.5s ease forwards; }
+  .byte.wave .byte-arm { animation: byte-wave 0.5s ease-in-out 6; }
+  .byte.scan .byte-scan { animation: byte-scan 1.6s ease-in-out; }
+  .byte.ping .byte-ping { animation: byte-ping 0.8s ease-out; }
+  .byte-hero:hover .byte-body { animation-duration: 1.8s; }
+}
+@media (prefers-reduced-motion: reduce) { .byte-open { animation-duration: 6s; } }
+@keyframes byte-float { 50% { transform: translateY(-5px); } }
+@keyframes byte-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes byte-hop { 50% { transform: translateY(-16px); } }
+@keyframes byte-tilt { to { transform: rotate(-9deg); } }
+@keyframes byte-wave { 50% { transform: rotate(-95deg); } }
+@keyframes byte-scan { 0% { opacity: 0; transform: translateX(0); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(72px); } }
+@keyframes byte-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(4.5); } }
+
+/* ===== 3D scroll journey (enhance.js + hero3d.js) ===== */
+.scene3d { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.scene3d canvas { width: 100% !important; height: 100% !important; display: block; }
+.has-scene3d #net-bg { opacity: 0; transition: opacity 0.8s; }
+.has-scene3d .hero > .hero-visual { display: none; }
+.gsap main > .section { will-change: transform; }
+.project-grid { transform-style: preserve-3d; }
+
+/* keep tilted sections and the hero globe box from widening the page */
+main { overflow-x: clip; }
+@media (min-width: 721px) and (max-width: 960px) { .hero-inner { padding-right: 220px; } }
+.byte-hero .bs { fill: var(--bg); }
+.byte-hero .bv { fill: rgba(var(--accent-rgb), 0.12); }

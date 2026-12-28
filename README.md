@@ -11,7 +11,7 @@ A static, no-build portfolio site (HTML, CSS, vanilla JavaScript). Everything, l
 | `data.js` | **All content and settings.** Edit this to update the site. |
 | `main.js` | Renders content; filters, project popup, terminal, theme toggle, contact form, 2D background, built-in fallback effects |
 | `enhance.js` | Animation layer (ES module) |
-| `hero3d.js` | Three.js network globe (desktop only, lazy-loaded) |
+| `hero3d.js` | Three.js 3D data shield behind the page (desktop only, lazy-loaded) |
 | `vendor/` | Self-hosted libraries and fonts (see below) |
 | `assets/` | `photo.jpg` (metadata stripped), `og-image.png` (1200×630 sharing card), `favicon.svg` |
 | `.well-known/security.txt` | Security contact (RFC 9116) |
@@ -41,7 +41,7 @@ A static, no-build portfolio site (HTML, CSS, vanilla JavaScript). Everything, l
 | [GSAP](https://gsap.com) + ScrollTrigger + Flip | 3.13.0 | GSAP Standard (free) | All animation, scroll reveals, filter re-layout |
 | [Lenis](https://lenis.darkroom.engineering) | 1.3.4 | MIT | Smooth scrolling |
 | [Lucide](https://lucide.dev) | 0.469.0 | ISC | Icons (only the 17 used, ~0.5 KB each) |
-| [Three.js](https://threejs.org) | 0.170.0 | MIT | Hero globe (screens ≥ 900px only) |
+| [Three.js](https://threejs.org) | 0.170.0 | MIT | 3D data shield (screens ≥ 900px only) |
 | Space Grotesk, JetBrains Mono | variable, latin subset | OFL | Fonts (two files, ~54 KB total, preloaded) |
 
 The classic scripts are still checked against their published SRI hashes.
@@ -70,6 +70,24 @@ Six components from [Aceternity UI](https://ui.aceternity.com/components) (free 
 
 All of them are off with reduced motion. The moving border is pure CSS, so it also runs in fallback mode; the others need GSAP.
 
+### 3D scroll
+
+- **3D journey** (`hero3d.js`, `scrollJourney()` in `enhance.js`): on screens 900px and wider with motion allowed, a honeycomb data shield sits behind the whole page. Amber packets fly in and flash the cell they hit (blocked). In the hero the shield lines up behind Byte; at Projects it splits into four segments; it drifts aside for Journey; and at Contact it closes in and pulses. Edit `POSES` to change position (`gx`, `gy`), distance (`camZ`), `cluster`, `focus` and `opacity`. Smaller screens keep the 2D background.
+- **3D sections** (`tiltSections()`): from 721px up, each section rises from a tilted, receding plane as it enters.
+- **3D card stack** (`cardStack()`): from 721px up, project cards start in a tilted stack in the middle of the grid and fan out to their places as you scroll.
+
+All three are off with reduced motion.
+
+### Byte, the sentry bot
+
+`byte.js` draws an original little robot in three places:
+
+- **Hero:** big Byte in front of the shield. Its eyes follow the cursor and its head tilts toward it; it squints when the cursor is very close, looks at "View my work" (visor lights up) and waves at "Get in touch", glances around and scans when the mouse is idle, and says hi when clicked. On touch screens the eyes follow taps and the scroll direction.
+- **Terminal:** keeps watch above the shell and reacts to commands, unknown commands and CTF flags.
+- **Contact:** waves when you arrive and cheers when a message sends.
+
+Visitors can hide it with the "hide" link or the `byte` terminal command; the choice is remembered. With reduced motion it only blinks. To remove it entirely, delete the `byte.js` script tag in `index.html`.
+
 ## Security
 
 - **Content-Security-Policy** (meta tag): self-only scripts, plus a hash for the one inline boot script. Formspree and the TryHackMe badge are the only allowed third parties.
@@ -88,7 +106,7 @@ Skip link, visible keyboard focus everywhere, `aria-pressed` filters with a live
 
 ## Fallbacks
 
-`main.js` works on its own. If the animation layer fails to load or the visitor prefers reduced motion, the built-in effects run instead. If the icons fail, text glyphs show. The globe, Flip and Lenis are optional.
+`main.js` works on its own. If the animation layer fails to load or the visitor prefers reduced motion, the built-in effects run instead. If the icons fail, text glyphs show. The 3D shield, Flip and Lenis are optional.
 
 ## Run locally
 

@@ -421,6 +421,7 @@
       "  <span class='t-hl'>writeups</span>       CTF write-ups",
       "  <span class='t-hl'>theme</span> [light|dark]  switch colors",
       "  <span class='t-hl'>ctf</span>            a tiny challenge for you 🏁",
+      "  <span class='t-hl'>byte</span>           show or hide my sentry bot",
       "  <span class='t-hl'>clear</span>          clear the screen",
     ].join("\n"),
     whoami: () => `${esc(D.name)}\n${esc(D.tagline)}`,
@@ -446,6 +447,7 @@
     date: () => new Date().toString(),
     echo: (arg) => esc(arg || ""),
     clear: () => { out.innerHTML = ""; return null; },
+    byte: () => (P.byte ? (P.byte.toggle() ? "Byte is back on watch." : "Byte is hidden. Type <span class='t-hl'>byte</span> to bring it back.") : "Byte is offline."),
     now: () => (D.currently || []).map((c) => `  <span class='t-hl'>▹</span> ${esc(c)}`).join("\n") || "nothing listed yet",
     resume: () => {
       if (!D.resumeUrl) return "résumé PDF coming soon. Meanwhile: <span class='t-hl'>contact</span>";
@@ -492,8 +494,10 @@
     const [cmd, ...args] = line.split(/\s+/);
     const fn = commands[cmd.toLowerCase()];
     const res = fn ? fn(args.join(" ")) : `<span class='t-err'>command not found: ${esc(cmd)}</span>. type <span class='t-hl'>help</span>`;
-    if (res instanceof Promise) res.then((r) => r !== null && print(r));
-    else if (res !== null) print(res);
+    // byte.js listens for this to react to what was typed
+    const tell = (r) => document.dispatchEvent(new CustomEvent("portfolio:term", { detail: { cmd: cmd.toLowerCase(), known: !!fn, output: typeof r === "string" ? r : "" } }));
+    if (res instanceof Promise) res.then((r) => { if (r !== null) print(r); tell(r); });
+    else { if (res !== null) print(res); tell(res); }
   };
 
   print(`Welcome to <span class='t-hl'>harshith-os v1.0</span> 🛡️\nType <span class='t-hl'>help</span> to see what you can do.`);
@@ -555,6 +559,7 @@
           throw new Error(r.status);
         }
         form.reset(); status.textContent = "✔ Message sent. I'll get back to you soon.";
+        document.dispatchEvent(new CustomEvent("portfolio:sent"));
       } catch {
         status.textContent = `Couldn't send right now. Email me at ${D.email}.`;
       } finally { btn.disabled = false; }
