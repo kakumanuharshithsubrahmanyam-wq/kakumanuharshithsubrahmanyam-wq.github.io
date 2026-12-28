@@ -58,7 +58,8 @@
   <link rel="preload" href="vendor/fonts/SpaceGrotesk-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="vendor/fonts/JetBrainsMono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="vendor/fonts.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <!-- ?v= is the site version: bump it on every deploy so browsers never mix old and new files (see README) -->
+  <link rel="stylesheet" href="styles.css?v=2026122801" />
 </head>
 <body>
   <!--
@@ -217,10 +218,10 @@
 
   <div class="toast mono" id="toast" role="status"></div>
 
-  <script src="data.js"></script>
-  <script src="main.js"></script>
-  <script src="byte.js"></script>
+  <script src="data.js?v=2026122801"></script>
+  <script src="main.js?v=2026122801"></script>
+  <script src="byte.js?v=2026122801"></script>
   <!-- Animation layer: GSAP, ScrollTrigger, Lenis, Lucide, Three.js, all self-hosted in /vendor (see README) -->
-  <script type="module" src="enhance.js"></script>
+  <script type="module" src="enhance.js?v=2026122801"></script>
 </body>
 </html>

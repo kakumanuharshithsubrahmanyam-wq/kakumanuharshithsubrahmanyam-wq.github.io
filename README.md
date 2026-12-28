@@ -118,6 +118,8 @@ Then open http://localhost:5173. Use a server, because ES modules don't load fro
 
 ## Deploy to GitHub Pages
 
+**Before each deploy, bump the version.** `index.html` loads `styles.css`, `data.js`, `main.js`, `byte.js` and `enhance.js` with `?v=…` (and `enhance.js` passes it on to `hero3d.js`). GitHub Pages lets browsers cache files for 10 minutes, so without a new version a returning visitor can get the new page with old CSS or JS, which looks broken. Change every `?v=` to a new value, e.g. today's date plus a number.
+
 1. Create a repository named **`kakumanuharshithsubrahmanyam-wq.github.io`** and push these files to its root.
 2. Go to **Settings → Pages → Deploy from a branch**, then pick `main` and `/ (root)`.
 3. The site goes live at `https://kakumanuharshithsubrahmanyam-wq.github.io/`.

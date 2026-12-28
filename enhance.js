@@ -227,7 +227,7 @@ function init() {
     let cancelled = false;
     const start = setTimeout(async () => {
       try {
-        const [THREE, { createDataShield }] = await Promise.all([import(`${VENDOR}three.module.min.js`), import("./hero3d.js")]);
+        const [THREE, { createDataShield }] = await Promise.all([import(`${VENDOR}three.module.min.js`), import(`./hero3d.js${new URL(import.meta.url).search}`)]);
         if (cancelled) return;
         // 3D journey: the data shield lives behind the whole page and the
         // camera moves around it as you scroll, section by section.
