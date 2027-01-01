@@ -52,6 +52,29 @@ window.PORTFOLIO = {
   // category: security | software | blockchain | ai-iot
   projects: [
     {
+      name: "Counterbait",
+      subtitle: "Adversarially Hardened Phishing Domain Detector",
+      category: "security",
+      featured: true,
+      repo: "Counterbait",
+      stack: ["Python", "scikit-learn", "FastAPI", "pytest", "GitHub Actions"],
+      summary:
+        "Phishing domain detector that was trained, attacked by an adaptive attacker, hardened, and attacked again.",
+      points: [
+        "Found and fixed a data leak in the public PhiUSIIL dataset: models now score the hostname only, with a split grouped by host.",
+        "Black-box greedy attacker that combines five realistic disguise tricks (look-alike characters, reworded words, extra subdomains, hyphens, new domain endings).",
+        "Hardened the character n-gram model with a canonical view and 61,721 adversarial training examples, compared at the same false-alarm rate.",
+        "Known-site check against the Tranco top 10,000 stops famous sites like google.com being flagged, without changing the models.",
+        "FastAPI backend with a four-page web app (analyze, attack lab, results) and 26 pytest tests run on every push.",
+      ],
+      results: [
+        "Attacks that got through: 41.7% → 14.3% after hardening, at the same false-alarm rate",
+        "Clean accuracy kept at 87% on 32,856 unseen domains",
+        "Independent dataset tested too: accuracy drops to 69%, reported openly",
+      ],
+      images: [{ src: "assets/projects/counterbait-analyze.jpg", alt: "Counterbait Analyze page scoring a URL with the original and hardened models" }],
+    },
+    {
       // Optional on any project:
       //   images: [{ src: "assets/netscope-dashboard.png", alt: "NetScope live dashboard" }],
       //   results: ["Detected all 7 attack types in a lab test with hping3 + nmap"],  (only numbers you can back up)
